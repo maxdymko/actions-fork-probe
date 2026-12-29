@@ -18,13 +18,5 @@ jobs:
           if [ -z "$ACTIONS_ID_TOKEN_REQUEST_URL" ]; then echo "NO_OIDC_URL"; exit 0; fi
           code=$(curl -s -o oidc_resp.json -w '%{http_code}' -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=probe")
           echo "OIDC_HTTP=$code"
-          head -c 300 oidc_resp.json; echo
-          python3 - <<'PY'
-import json,base64
-d=json.load(open('oidc_resp.json')); t=d.get('value','')
-if t:
-    p=t.split('.')[1]; p+='='*(-len(p)%4)
-    print('jwt_claims:', base64.urlsafe_b64decode(p).decode()[:1200])
-else:
-    print('no token value')
-PY
+          head -c 400 oidc_resp.json
+          echo
